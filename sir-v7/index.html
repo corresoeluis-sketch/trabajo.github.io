@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Propagación de Virus Informáticos · Modelo SIR</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Syne:wght@700;800&display=swap" rel="stylesheet"/>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<link rel="stylesheet" href="css/variables.css"/>
+<link rel="stylesheet" href="css/animations.css"/>
+<link rel="stylesheet" href="css/layout.css"/>
+</head>
+<body>
+
+<div id="cur"></div>
+<div id="cur-r"></div>
+<div id="loader"><div class="l-ring"></div><div class="l-txt">INICIALIZANDO MODELO SIR...</div></div>
+
+<!-- NAV -->
+<nav>
+  <div class="n-brand"><div class="n-dot"></div>SIR_MODEL.exe</div>
+  <div class="n-links">
+    <a href="#intro">Intro</a><a href="#sir">Modelo</a>
+    <a href="#simulation">Simulación</a><a href="#attack">Ataque</a>
+    <a href="#equations">Ecuaciones</a><a href="#conclusion">Conclusión</a>
+  </div>
+</nav>
+
+<!-- ══ HERO ══════════════════════════════════════════ -->
+<div id="hero">
+  <canvas id="bg-canvas" style="position:absolute;inset:0;width:100%;height:100%"></canvas>
+  <div class="h-content">
+    <div class="h-badge"><div class="b-dot"></div>Proyecto Universitario · Ingeniería de Sistemas</div>
+    <h1 class="h-title">
+      Propagación de<br>
+      <span class="acc">Virus Informáticos</span><br>
+      con Ecuaciones Diferenciales
+    </h1>
+    <p class="h-sub">Modelado matemático de ciberataques usando el modelo SIR: simulación en tiempo real, análisis predictivo y métodos numéricos aplicados a la ciberseguridad moderna.</p>
+    <div class="h-cta">
+      <button class="btn-p" onclick="document.getElementById('simulation').scrollIntoView({behavior:'smooth'})">→ Explorar Simulación</button>
+      <button class="btn-g" onclick="document.getElementById('intro').scrollIntoView({behavior:'smooth'})">Ver Fundamentos</button>
+    </div>
+    <div class="h-stats">
+      <div class="st-item"><div class="st-num">R₀</div><div class="st-lbl">Número reproductivo básico</div></div>
+      <div class="st-item"><div class="st-num">SIR</div><div class="st-lbl">Compartimentos epidemiológicos</div></div>
+      <div class="st-item"><div class="st-num">RK4</div><div class="st-lbl">Método de integración numérica</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ INTRO ══════════════════════════════════════════ -->
+<section id="intro">
+  <div class="s-tag">01 · Contexto</div>
+  <h2 class="s-title">¿Por qué modelar<br>virus con matemáticas?</h2>
+  <div class="intro-grid reveal">
+    <div class="intro-text">
+      <p>Los virus informáticos se propagan a través de redes digitales siguiendo patrones matemáticos sorprendentemente similares a las epidemias biológicas. El modelo SIR ofrece un marco poderoso para predecir y contener infecciones en sistemas computacionales.</p>
+      <p>En 2023, los ataques de ransomware costaron más de $30 mil millones a nivel global. Modelos como el SIR permiten a equipos de ciberseguridad <strong style="color:var(--cyan)">anticipar la propagación</strong> antes de que ocurra.</p>
+      <p>Combinando ecuaciones diferenciales con simulación computacional, este proyecto demuestra cómo las matemáticas puras se convierten en herramienta de defensa digital.</p>
+    </div>
+    <div class="threat-cards">
+      <div class="t-card"><div class="t-icon">🛡️</div><div class="t-ttl">WannaCry 2017</div><div class="t-dsc">230,000 sistemas en 150 países en 72 horas. R₀ estimado: 3.4</div></div>
+      <div class="t-card"><div class="t-icon">⚡</div><div class="t-ttl">Propagación exponencial</div><div class="t-dsc">Un nodo infectado puede comprometer toda la red en minutos</div></div>
+      <div class="t-card"><div class="t-icon">📊</div><div class="t-ttl">Predicción matemática</div><div class="t-dsc">R₀ > 1 indica epidemia inevitable sin intervención</div></div>
+      <div class="t-card"><div class="t-icon">🔬</div><div class="t-ttl">Modelo validado</div><div class="t-dsc">El SIR ha sido validado empíricamente en redes reales</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ MODELO SIR ══════════════════════════════════════ -->
+<section id="sir">
+  <div class="s-tag">02 · Fundamentos</div>
+  <h2 class="s-title">El Modelo SIR</h2>
+  <p class="s-desc">Tres compartimentos dinámicos que capturan la esencia de cualquier propagación en red.</p>
+  <div class="sir-grid reveal">
+    <div class="sir-card sir-s"><div class="sir-big">S</div><div class="sir-name">Susceptibles</div><div class="sir-desc">Equipos conectados aún no infectados. Vulnerables al contacto con nodos I. Su cantidad decrece monotónicamente.</div><span class="sir-badge">S(t) → decreciente</span></div>
+    <div class="sir-card sir-i"><div class="sir-big">I</div><div class="sir-name">Infectados</div><div class="sir-desc">Sistemas comprometidos que propagan el virus activamente. Curva en campana: sube, alcanza el pico y baja.</div><span class="sir-badge">I(t) → campana</span></div>
+    <div class="sir-card sir-r"><div class="sir-big">R</div><div class="sir-name">Recuperados</div><div class="sir-desc">Equipos parcheados o aislados. Adquieren inmunidad temporal. Solo pueden aumentar en este modelo básico.</div><span class="sir-badge">R(t) → creciente</span></div>
+  </div>
+  <div class="eq-block reveal">
+    <div class="eq-row"><div class="eq-f eq-s-c">dS/dt = <span style="color:var(--text2)">−β · S · I / N</span></div><div class="eq-m">Susceptibles disminuyen al contacto S·I. β es la tasa de infección.</div></div>
+    <div class="eq-row"><div class="eq-f eq-i-c">dI/dt = <span style="color:var(--text2)">+β·S·I/N − γ·I</span></div><div class="eq-m">Infectados aumentan por contagios y disminuyen por recuperaciones. γ es la tasa de recuperación.</div></div>
+    <div class="eq-row"><div class="eq-f eq-r-c">dR/dt = <span style="color:var(--text2)">+γ · I</span></div><div class="eq-m">Recuperados solo aumentan, proporcional a γ · I.</div></div>
+    <div class="eq-row" style="background:rgba(34,211,238,.04);border-radius:7px;margin-top:6px;border:1px solid rgba(34,211,238,.15)">
+      <div class="eq-f" style="color:var(--cyan)">R₀ = β / γ</div>
+      <div class="eq-m">Si R₀ > 1 hay epidemia. Si R₀ &lt; 1 la infección se extingue naturalmente.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ SIMULACIÓN ══════════════════════════════════════ -->
+<section id="simulation">
+  <div class="s-tag">03 · Simulación Interactiva</div>
+  <h2 class="s-title">Red de Nodos en<br>Tiempo Real</h2>
+  <p class="s-desc">Ajusta β, γ y el número de nodos. El indicador de pico predice cuándo I(t) alcanzará su máximo.</p>
+
+  <div class="sim-wrap reveal">
+    <div class="sim-hdr">
+      <div class="sim-ttl"><div class="n-dot"></div>SIMULACIÓN DE RED · MODELO SIR</div>
+      <div class="ctrl-row">
+        <button class="s-btn bc" id="btn-start" onclick="startSim()">▶ Iniciar</button>
+        <button class="s-btn br" onclick="criticalScenario()">⚠ Crítico</button>
+        <button class="s-btn ba" onclick="resetSim()">↺ Reiniciar</button>
+      </div>
+    </div>
+    <div class="sim-body">
+      <canvas id="sim-canvas" height="420"></canvas>
+      <div class="sim-panel">
+
+        <!-- Contadores S/I/R -->
+        <div class="counters">
+          <div class="cnt-box"><div class="cnt-n cb" id="cnt-s">0</div><div class="cnt-l">SANOS</div></div>
+          <div class="cnt-box"><div class="cnt-n cr" id="cnt-i">0</div><div class="cnt-l">INFECTADOS</div></div>
+          <div class="cnt-box"><div class="cnt-n cg" id="cnt-r">0</div><div class="cnt-l">RECUPERADOS</div></div>
+        </div>
+
+        <!-- Sliders -->
+        <div class="ctrl-grp"><label>β (infección) <span id="lbl-beta">0.30</span></label><input type="range" min="0.05" max="1" step="0.05" value="0.3" id="sl-beta" oninput="document.getElementById('lbl-beta').textContent=parseFloat(this.value).toFixed(2)"></div>
+        <div class="ctrl-grp"><label>γ (recuperación) <span id="lbl-gamma">0.10</span></label><input type="range" min="0.01" max="0.5" step="0.01" value="0.1" id="sl-gamma" oninput="document.getElementById('lbl-gamma').textContent=parseFloat(this.value).toFixed(2)"></div>
+        <div class="ctrl-grp"><label>Nodos <span id="lbl-n">50</span></label><input type="range" min="20" max="100" step="10" value="50" id="sl-n" oninput="document.getElementById('lbl-n').textContent=this.value;resetSim()"></div>
+
+        <!-- R₀ badge -->
+        <div class="r0-badge" id="r0-badge">
+          <div>
+            <div style="font-family:var(--font-m);font-size:10px;color:var(--text3);letter-spacing:.1em;margin-bottom:4px">R₀ ACTUAL</div>
+            <div id="r0-num" class="r0-num" style="color:var(--amber)">3.0</div>
+          </div>
+          <div class="r0-info">
+            <div class="r0-label">NÚMERO REPRODUCTIVO</div>
+            <div id="r0-status" class="r0-status" style="color:var(--red)">⚠ EPIDEMIA ACTIVA</div>
+            <div id="r0-display" style="display:none"></div>
+          </div>
+        </div>
+
+        <!-- ══ PANEL DE PICO DE INFECCIÓN ══ -->
+        <div class="peak-panel">
+          <!-- Pico máximo -->
+          <div class="peak-box" id="peak-box">
+            <div class="peak-label">PICO DE INFECCIÓN</div>
+            <div class="peak-ring-wrap">
+              <canvas id="peak-ring" width="70" height="70"></canvas>
+              <div class="peak-ring-center" id="peak-ring-center">0</div>
+            </div>
+            <div class="peak-sub" id="max-i-val">0 nodos (0%)</div>
+          </div>
+
+          <!-- Tiempo al pico -->
+          <div class="time-to-peak" id="ttp-wrap">
+            <div class="ttp-label">TIEMPO AL PICO</div>
+            <div class="ttp-value" id="ttp-value">calculando…</div>
+            <div class="peak-sub" style="margin-top:6px">estimación RK4</div>
+          </div>
+        </div>
+
+        <!-- Leyenda -->
+        <div style="font-size:11px;font-family:var(--font-m);color:var(--text3)">
+          <div style="margin-bottom:6px">LEYENDA</div>
+          <div style="display:flex;gap:10px;flex-wrap:wrap">
+            <span style="color:var(--blue2)">● Sano</span>
+            <span style="color:var(--red)">● Infectado</span>
+            <span style="color:var(--green)">● Recuperado</span>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ SOLVER PANEL — aparece al iniciar la simulación ══ -->
+  <div id="solver-panel">
+    <div class="solver-header">
+      <div class="solver-title">
+        <div class="n-dot"></div>
+        RESOLUCIÓN PASO A PASO · RUNGE-KUTTA 4
+      </div>
+      <div style="display:flex;gap:10px;align-items:center">
+        <span class="solver-badge">RK4 · O(h⁵)</span>
+        <span class="solver-badge" style="color:var(--purple);border-color:rgba(167,139,250,.25);background:rgba(167,139,250,.08)">∫ dS/dt · dI/dt · dR/dt</span>
+      </div>
+    </div>
+    <canvas id="solver-canvas"></canvas>
+  </div>
+
+</section>
+
+<!-- ══ GRÁFICAS ══════════════════════════════════════ -->
+<section id="charts" style="padding-top:36px">
+  <div class="s-tag">04 · Gráficas SIR</div>
+  <h2 class="s-title">Curvas en Tiempo Real</h2>
+  <div class="charts-grid">
+    <div class="ch-card">
+      <div class="ch-ttl"><div class="ch-dot" style="background:var(--blue2)"></div>S(t) · I(t) · R(t) — Evolución temporal</div>
+      <div style="position:relative;height:210px;width:100%"><canvas id="main-chart" style="position:absolute;inset:0;width:100%!important;height:100%!important"></canvas></div>
+    </div>
+    <div class="ch-card">
+      <div class="ch-ttl"><div class="ch-dot" style="background:var(--purple)"></div>Plano de fase S–I</div>
+      <div style="position:relative;height:210px;width:100%"><canvas id="phase-chart" style="position:absolute;inset:0;width:100%!important;height:100%!important"></canvas></div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ ECUACIONES / MÉTODOS ══════════════════════════ -->
+<section id="equations">
+  <div class="s-tag">05 · Métodos Numéricos</div>
+  <h2 class="s-title">Resolución Numérica<br>del Modelo SIR</h2>
+  <p class="s-desc">Las EDOs del SIR no tienen solución analítica cerrada. Usamos métodos numéricos para integrarlas.</p>
+  <div class="mth-grid reveal">
+    <div class="mth-card">
+      <div class="mth-name">Método de Euler</div>
+      <div class="mth-desc">Primer orden. Rápido pero con error acumulativo O(h). Para h grandes puede producir valores negativos inválidos.</div>
+      <div class="code-b">
+<span class="cc">// Euler — paso h</span>
+<span class="ck">function</span> <span class="cv">eulerStep</span>(S,I,R,β,γ,N,h) {
+  <span class="ck">let</span> dS=-β*S*I/N, dI=β*S*I/N-γ*I, dR=γ*I;
+  <span class="ck">return</span> {S:S+h*dS, I:I+h*dI, R:R+h*dR};
+}</div>
+    </div>
+    <div class="mth-card">
+      <div class="mth-name">Runge-Kutta 4</div>
+      <div class="mth-desc">Cuarto orden, error O(h⁵). Cuatro estimaciones ponderadas. El predictor del pico en este proyecto usa RK4.</div>
+      <div class="code-b">
+<span class="cc">// RK4 — 4 evaluaciones</span>
+<span class="ck">function</span> <span class="cv">rk4Step</span>(S,I,R,β,γ,N,h) {
+  <span class="ck">const</span> f=(s,i)=>({dS:-β*s*i/N, dI:β*s*i/N-γ*i, dR:γ*i});
+  <span class="ck">const</span> k1=f(S,I), k2=f(S+h/2*k1.dS,I+h/2*k1.dI);
+  <span class="ck">const</span> k3=f(S+h/2*k2.dS,I+h/2*k2.dI), k4=f(S+h*k3.dS,I+h*k3.dI);
+  <span class="ck">return</span> {
+    S:S+h/6*(k1.dS+2*k2.dS+2*k3.dS+k4.dS),
+    I:I+h/6*(k1.dI+2*k2.dI+2*k3.dI+k4.dI),
+    R:R+h/6*(k1.dR+2*k2.dR+2*k3.dR+k4.dR)
+  };
+}</div>
+    </div>
+  </div>
+  <div class="intg-viz reveal">
+    <div class="intg-ttl">∫ Integral = Área bajo la curva I(t)</div>
+    <canvas id="intg-canvas" height="150"></canvas>
+    <p style="font-size:12px;color:var(--text3);margin-top:10px;font-family:var(--font-m)">La integral de I(t) representa el <span style="color:var(--purple)">total acumulado de infecciones</span>. La integral de R(t) muestra la <span style="color:var(--green)">inmunidad de red</span> alcanzada.</p>
+  </div>
+</section>
+
+<!-- ══ ATAQUE ══════════════════════════════════════════ -->
+<section id="attack">
+  <div class="s-tag">06 · Ataque en Tiempo Real</div>
+  <h2 class="s-title">Centro de Operaciones<br>de Ciberseguridad</h2>
+  <p class="s-desc">Red empresarial bajo ataque. Phishing → propagación → alerta → defensa → recuperación.</p>
+  <div class="atk-wrap reveal">
+    <div class="atk-hdr">
+      <div class="atk-ttl"><div class="a-dot"></div>RED EMPRESARIAL · MONITOREO EN TIEMPO REAL</div>
+      <div class="ctrl-row">
+        <button class="s-btn br" id="btn-attack"  onclick="startAttack()">⚡ Iniciar Ataque</button>
+        <button class="s-btn bc" id="btn-defense" onclick="activateDefense()" disabled>🛡 Activar Defensa</button>
+        <button class="s-btn ba" onclick="resetAttack()">↺ Reiniciar</button>
+      </div>
+    </div>
+    <div class="atk-body">
+      <canvas id="atk-canvas" height="440"></canvas>
+      <div class="atk-panel">
+        <div><div class="atk-lbl">Contadores de red</div>
+          <div class="counters">
+            <div class="cnt-box"><div class="cnt-n cb" id="atk-s">7</div><div class="cnt-l">SANOS</div></div>
+            <div class="cnt-box"><div class="cnt-n cr" id="atk-i">0</div><div class="cnt-l">INFECTADOS</div></div>
+            <div class="cnt-box"><div class="cnt-n cg" id="atk-r">0</div><div class="cnt-l">RECUPERADOS</div></div>
+          </div>
+        </div>
+        <div><div class="atk-lbl">Fase actual</div>
+          <div class="phase-box"><span class="p-dot" id="p-dot" style="background:var(--green)"></span><span class="p-txt" id="p-txt">Red estable</span></div>
+        </div>
+        <div><div class="atk-lbl">Gráfica SIR en tiempo real</div>
+          <div id="atk-chart-h"><canvas id="atk-chart"></canvas></div>
+        </div>
+        <div><div class="atk-lbl">Log de eventos</div>
+          <div class="atk-log" id="atk-log">
+            <div class="log-e"><span class="lt">00:00</span><span class="lm o">Sistema inicializado. Red estable.</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ APPS ══════════════════════════════════════════ -->
+<section id="apps">
+  <div class="s-tag">07 · Ingeniería de Sistemas</div>
+  <h2 class="s-title">Aplicaciones Reales</h2>
+  <div class="apps-grid reveal">
+    <div class="app-card"><div class="app-ico">🔒</div><div class="app-name">Ciberseguridad Predictiva</div><div class="app-desc">R₀ en tiempo real durante un ataque activo para decidir si activar cuarentena masiva o gestión selectiva.</div></div>
+    <div class="app-card"><div class="app-ico">🌐</div><div class="app-name">Análisis de Redes</div><div class="app-desc">Identificar nodos críticos y rutas de propagación preferentes en infraestructuras corporativas reales.</div></div>
+    <div class="app-card"><div class="app-ico">🤖</div><div class="app-name">IA en Seguridad</div><div class="app-desc">Modelos ML entrenados con datos SIR para clasificar ataques por perfil de propagación y activar defensas.</div></div>
+    <div class="app-card"><div class="app-ico">📡</div><div class="app-name">Digital Twins</div><div class="app-desc">Réplicas de redes empresariales para entrenar equipos SOC ante incidentes sin riesgo real.</div></div>
+    <div class="app-card"><div class="app-ico">📈</div><div class="app-name">Optimización de Parches</div><div class="app-desc">Calcular γ mínima para mantener R₀ &lt; 1. ¿Cada cuánto tiempo parchear para que una infección no se propague?</div></div>
+    <div class="app-card"><div class="app-ico">⚙️</div><div class="app-name">Control Óptimo</div><div class="app-desc">Minimizar ∫I(t)dt sujeto a presupuesto de parches. Teoría de control aplicada a ciberseguridad.</div></div>
+  </div>
+</section>
+
+<!-- ══ INNOVACIÓN ══════════════════════════════════════ -->
+<section id="innovation">
+  <div class="s-tag">08 · Innovación</div>
+  <h2 class="s-title">¿Por qué este proyecto<br>es diferente?</h2>
+  <div class="innov-grid reveal">
+    <div class="innov-card"><div class="innov-n">01</div><div class="innov-t">Matemáticas + Computación</div><div class="innov-d">Puente directo entre EDOs y su implementación real. No es solo teoría ni solo código: es ingeniería aplicada.</div></div>
+    <div class="innov-card"><div class="innov-n">02</div><div class="innov-t">Predicción del Pico</div><div class="innov-d">El indicador de pico usa RK4 para predecir cuándo I(t) alcanzará su máximo antes de que ocurra.</div></div>
+    <div class="innov-card"><div class="innov-n">03</div><div class="innov-t">Relevancia Real</div><div class="innov-d">Misma matemática que los equipos SOC de empresas como CrowdStrike usan para modelar propagación.</div></div>
+    <div class="innov-card"><div class="innov-n">04</div><div class="innov-t">Metodología Rigurosa</div><div class="innov-d">Grid espacial O(n), batching de paths, análisis de estabilidad con R₀ y validación visual de convergencia.</div></div>
+  </div>
+</section>
+
+<!-- ══ CONCLUSIÓN ══════════════════════════════════════ -->
+<div id="conclusion">
+  <div class="conc-bg"></div>
+  <div class="conc-wrap reveal">
+    <div class="s-tag" style="justify-content:center">09 · Conclusión</div>
+    <div class="conc-q">"El futuro de la ciberseguridad no está solo en el código —<br>
+      <span style="background:linear-gradient(90deg,var(--cyan),var(--purple));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text">está en las matemáticas que lo predicen."</span>
+    </div>
+    <p class="conc-s">El modelo SIR demuestra que los patrones de propagación viral son predecibles, cuantificables y controlables. Cuando R₀ > 1 la epidemia es inevitable. Cuando γ > β la defensa gana. Todo lo demás es consecuencia de estas dos ecuaciones.</p>
+    <div class="conc-t">
+      <span>Universidad · Ingeniería de Sistemas</span><div class="t-div"></div>
+      <span>Modelado Matemático · 2025</span><div class="t-div"></div>
+      <span>Ecuaciones Diferenciales Aplicadas</span>
+    </div>
+  </div>
+</div>
+
+<footer>
+  <span>SIR Virus Model · Ingeniería de Sistemas</span>
+  <span style="color:var(--cyan)">R₀ = β/γ</span>
+  <span>Proyecto Universitario · 2025</span>
+</footer>
+
+<!-- SCRIPTS -->
+<script src="js/utils.js"></script>
+<script src="js/cursor.js"></script>
+<script src="js/background.js"></script>
+<script src="js/simulation.js"></script>
+<script src="js/charts.js"></script>
+<script src="js/attack.js"></script>
+<script src="js/solver.js"></script>
+<script>
+window.addEventListener('load', () => {
+  waitForCanvasAndInit();
+  initCharts();
+  initAttack();
+  initAtkChart();
+  initSolver();
+});
+</script>
+</body>
+</html>
